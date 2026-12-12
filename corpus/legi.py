@@ -14,12 +14,17 @@ with tarfile.open(arch, "r|gz") as t:
         if not m.isfile() or "/article/" not in m.name or not m.name.endswith(".xml"): continue
         x = t.extractfile(m).read().decode("utf-8", "ignore")
         if "<ETAT>VIGUEUR" not in x: continue
-        cid = re.search(r'<TEXTE[^>]*\scid="(LEGITEXT\d+)"', x)
-        if not cid or cid.group(1) not in cat: continue
+        ids = [m for m in re.findall(r'<TITRE_TXT[^>]*\sid_txt="(LEGITEXT\d+)"', x) if m in cat]
+        c0 = re.search(r'<TEXTE[^>]*\scid="(LEGITEXT\d+)"', x)
+        if c0 and c0.group(1) in cat: ids.append(c0.group(1))
+        if not ids: continue
+        cid = ids[0]
         num = balise(x, "NUM").strip(); txt = F.texte(balise(x, "BLOC_TEXTUEL"))
-        if txt: art[cid.group(1)].append((num, txt))
+        if txt: art[cid].append((num, txt))
 c = sqlite3.connect(os.path.join(ICI, "corpus.db"))
+SEUL = set(os.environ.get("SEUL", "").split(",")) - {""}
 for k, r in cat.items():
+    if SEUL and r["id"] not in SEUL: continue
     a = art[k]
     if not a: print("ECHEC", r["id"], "aucun article en vigueur"); open(os.path.join(ICI, "echecs.tsv"), "a").write(f"{datetime.date.today()}\t{r['id']}\taucun article\n"); continue
     def cle(n): return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", n)]
