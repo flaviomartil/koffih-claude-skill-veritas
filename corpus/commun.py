@@ -41,7 +41,7 @@ def fenetres(t,taille=1800):
 def indexer(c,r,t,url):
     c.execute("DELETE FROM chunks WHERE code=?",(r["id"],))
     for i,w in enumerate(fenetres(t)):
-        m=re.search(r"(?m)^\s*(?:Article|Art\.|Section|art\.)?\s*(\d+(?:\.\d+)*(?:\s?[a-z])?)\s\.?\s",w)
+        m=re.search(r"(?m)^Article ([LRDA]?\d[\w.-]*)\s*$",w) or re.search(r"(?m)^\s*(?:Article|Art\.|Section|art\.|§)?\s*(\d+(?:\.\d+)*(?:\s?[a-z])?)\s\.?\s",w)  # 1er : en-tete "Article L34-5" des textes LEGI ; 2e : ancien format
         c.execute("INSERT INTO chunks(code,juridiction,titre,ref,url,texte) VALUES(?,?,?,?,?,?)",(r["id"],r["juridiction"],r["titre"],m.group(1) if m else "",url,w))
 
 COLONNES = ["id", "juridiction", "titre", "source", "ref", "langue"]
