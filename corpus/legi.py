@@ -3,9 +3,10 @@ Usage : legi.py [archive.tar.gz]. Les identifiants LEGITEXT viennent du catalogu
 import csv, os, re, sys, tarfile, sqlite3, datetime, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch as F
+import commun as C
 ICI = F.ICI
 arch = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ICI, "brut", "legi-global.tar.gz")
-cat = {r["ref"]: r for r in csv.DictReader(open(os.path.join(ICI, "catalogue.tsv"), encoding="utf-8"), delimiter="\t") if r["source"] == "legi"}
+cat = {r["ref"]: r for r in C.catalogue() if r["source"] == "legi"}
 art = {k: [] for k in cat}
 def balise(x, n):
     m = re.search(r"<%s[^>]*>(.*?)</%s>" % (n, n), x, re.S); return m.group(1) if m else ""

@@ -48,10 +48,16 @@ veritas corpus "article 6 consent" --juridiction qc
 The French triggers of the skill (avocat, question juridique, Loi 25, RGPD, consentement, CGU, registre des decisions)
 make Claude Code call it without being named.
 
+## Corpus
+
+Canada, Quebec, the European Union, the United Kingdom, France and the United States (federal) ship as a catalogue;
+each user downloads the texts (`python3 corpus/fetch.py`, `python3 corpus/legi.py`). **Anyone can add a country**: one
+line in `corpus/catalogue.d/` is enough for most official sites. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Layout
 
 `SKILL.md` the skill · `references/` method, domain checklists, jurisdictions, register, credits · `service/` the
-register, the server, the opinion pipeline, the corpus search · `corpus/` the catalogue and the fetchers (including
+register, the server, the opinion pipeline, the corpus search · `corpus/` the catalogue, `corpus/sources/` one fetcher per file, `corpus/verifier_catalogue.py` (including
 the French open-data dump) · `scripts/veritas` the client.
 
 ## Licence
