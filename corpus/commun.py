@@ -32,18 +32,37 @@ def get(url,binaire=False,entetes=None):
             if n==3: raise
             time.sleep(6*(n+1))
 def fenetres(t,taille=1800):
-    out,cur=[],""
+    return [w for _,w in fenetres_pos(t,taille)]
+def fenetres_pos(t,taille=1800):
+    """Fenetres citables avec leur position (en caracteres) dans le texte."""
+    out,cur,debut,pos=[],"",0,0
     for para in t.split("\n"):
-        if len(cur)+len(para)>taille and cur: out.append(cur); cur=cur[-200:] if False else ""
-        cur+=para+"\n"
-    if cur.strip(): out.append(cur)
+        if len(cur)+len(para)>taille and cur: out.append((debut,cur)); cur=""; debut=pos
+        cur+=para+"\n"; pos+=len(para)+1
+    if cur.strip(): out.append((debut,cur))
+    return out
+def articles(t,motif,norm=None):
+    """Positions des en-tetes d'article : [(position, ref)]. `motif` a un groupe : le numero (la position est celle du groupe)."""
+    out=[]
+    for m in re.finditer(motif,t):
+        ref=m.group(1).strip(); ref=norm(ref) if norm else ref
+        out.append((m.start(1),ref))
     return out
 def indexer(c,r,t,url):
+    """Une fenetre porte les numeros des articles qu elle touche : celui qui la commence (repris de la fenetre precedente) et ceux qui y commencent."""
+    import sources
     c.execute("DELETE FROM chunks WHERE code=?",(r["id"],))
-    for i,w in enumerate(fenetres(t)):
-        m=re.search(r"(?m)^Article ([LRDA]?\d[\w.-]*)\s*$",w) or re.search(r"(?m)^\s*(?:Article|Art\.|Section|art\.|§)?\s*(\d+(?:\.\d+)*(?:\s?[a-z])?)\s\.?\s",w)  # 1er : en-tete "Article L34-5" des textes LEGI ; 2e : ancien format
-        c.execute("INSERT INTO chunks(code,juridiction,titre,ref,url,texte) VALUES(?,?,?,?,?,?)",(r["id"],r["juridiction"],r["titre"],m.group(1) if m else "",url,w))
-
+    mod=sources.MODULES.get(r["source"]); motif=getattr(mod,"REPERE",None); norm=getattr(mod,"NORMALISER",None)
+    reps=articles(t,motif,norm) if motif else []
+    fen=fenetres_pos(t); k=0; courant=""
+    for i,(deb,w) in enumerate(fen):
+        fin=fen[i+1][0] if i+1<len(fen) else len(t)+1
+        dans=[(p,ref) for p,ref in reps if deb<=p<fin]
+        touches=([courant] if courant and (not dans or dans[0][0]-deb>40) else [])+[ref for _,ref in dans]
+        touches=list(dict.fromkeys(touches))
+        ref=", ".join(touches) if len(touches)<=3 else f"{touches[0]} a {touches[-1]}"   # tous les articles que la fenetre touche
+        if dans: courant=dans[-1][1]
+        c.execute("INSERT INTO chunks(code,juridiction,titre,ref,url,texte) VALUES(?,?,?,?,?,?)",(r["id"],r["juridiction"],r["titre"],ref,url,w))
 COLONNES = ["id", "juridiction", "titre", "source", "ref", "langue"]
 def catalogue():
     """Lignes de catalogue.tsv puis de catalogue.d/*.tsv (un fichier par contributeur : pas de conflit de fusion)."""

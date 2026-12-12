@@ -2,6 +2,7 @@
 import os, subprocess
 from commun import ICI, xml_texte
 NOM = "jc"
+REPERE = r"(?m)^ ?(\d+(?:\.\d+)*)\s*$"        # le numero d'article est seul sur sa ligne : " 4.01"
 def lire(r):
     ref = r["ref"]; f = os.path.join(ICI, "brut", "jc", ref)
     if not os.path.exists(f): subprocess.run(["git", "-C", os.path.join(ICI, "brut", "jc"), "sparse-checkout", "add", ref], check=True, capture_output=True)
