@@ -21,5 +21,5 @@ labels: corpus, help wanted
 
 **Known traps** (site blocks scripts, needs a key, pages answer 503, language versions):
 
-Before opening a pull request, read [CONTRIBUTING.md](../../CONTRIBUTING.md) and run
+Before opening a pull request, read [CONTRIBUTING.md](https://github.com/koffih/claude-skill-veritas/blob/main/CONTRIBUTING.md) and run
 `python3 -I corpus/verifier_catalogue.py` and `python3 -I -m pytest -q tests`.
