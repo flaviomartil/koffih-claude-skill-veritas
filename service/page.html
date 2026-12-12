@@ -1,0 +1,74 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veritas : registre des décisions</title>
+<style>
+:root{--bg:#f7f6f3;--ink:#1d2330;--mut:#667085;--line:#e3e0d8;--card:#fff;--acc:#1f3a5f;--ok:#2f7d4f;--mid:#a15c00;--hi:#b42318;--crit:#7a1010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{padding:20px 28px 8px}h1{margin:0;font:600 22px Georgia,serif;letter-spacing:.2px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;padding:8px 28px}.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:110px;cursor:pointer}
+.tile b{display:block;font-size:20px}.tile span{color:var(--mut);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 28px}.bar input,.bar select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
+.bar input{min-width:260px}.bar a,.bar button{padding:7px 12px;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:6px;text-decoration:none;cursor:pointer;font:inherit}
+main{display:flex;gap:16px;padding:8px 28px 40px;align-items:flex-start}
+#liste{flex:1.3;min-width:0}#detail{flex:1;min-width:340px;position:sticky;top:8px;max-height:96vh;overflow:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#efede7;font-size:12px;color:var(--mut);position:sticky;top:0}tr.l{cursor:pointer}tr.l:hover,tr.sel{background:#f1efe8}
+.p{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid}.r-faible{color:var(--ok)}.r-moyen{color:var(--mid)}.r-eleve{color:var(--hi)}.r-critique{color:#fff;background:var(--crit);border-color:var(--crit)}
+.s-proposee{color:var(--mid)}.s-decidee,.s-appliquee{color:var(--ok)}.s-a_reviser{color:var(--hi)}.s-revoquee,.s-remplacee{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}.card h2{margin:0 0 4px;font:600 17px Georgia,serif}
+.tabs{display:flex;gap:4px;margin:10px 0}.tabs button{border:1px solid var(--line);background:#fff;padding:4px 10px;border-radius:6px;cursor:pointer}.tabs .on{background:var(--acc);color:#fff}
+.lbl{color:var(--mut);font-size:12px;margin-top:10px;text-transform:uppercase;letter-spacing:.5px}.txt{white-space:pre-wrap}
+.alert{border:1px solid var(--hi);color:var(--hi);border-radius:6px;padding:6px 10px;margin:8px 0;background:#fdf1ef}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}.tl div{margin:0 0 10px}.tl small{color:var(--mut)}
+a{color:var(--acc)}@media(max-width:900px){main{flex-direction:column}#detail{position:static;max-height:none}}
+</style>
+<header><h1>Veritas · Registre des décisions</h1>
+<p>Chaque décision garde sa question, ses options, ses sources, son niveau de preuve, qui l'a prise, quand la revoir et ce qui la remplace. L'historique ne s'efface jamais. Veritas n'est pas un avocat : les décisions marquées « avocat requis » attendent une relecture humaine.</p></header>
+<div class="tiles" id="tiles"></div>
+<div class="bar"><input id="q" placeholder="Rechercher (consentement, Loi 25, cession...)">
+<select id="projet"><option value="">Tous projets</option></select><select id="statut"><option value="">Tout statut</option></select>
+<select id="risque"><option value="">Tout risque</option><option>critique</option><option>eleve</option><option>moyen</option><option>faible</option></select>
+<select id="juridiction"><option value="">Toute juridiction</option></select><select id="avocat"><option value="">Avocat : tous</option><option value="1">Avocat requis</option><option value="0">Sans avocat</option></select>
+<a href="api/export.csv">Exporter CSV</a></div>
+<main><div id="liste"></div><div id="detail"></div></main>
+<script>
+const $=s=>document.querySelector(s),E=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x=='class'?e.className=v:e.setAttribute(x,v);k.flat().forEach(c=>e.append(c));return e};
+const LIB={proposee:'proposée',decidee:'décidée',appliquee:'appliquée',a_reviser:'à réviser',revoquee:'révoquée',remplacee:'remplacée',eleve:'élevé'};const lib=x=>LIB[x]||x;
+const pill=(c,v)=>E('span',{class:`p ${c}-${v}`},lib(v));
+let data=[],cur=null;
+async function j(u){return (await fetch(u)).json()}
+async function charge(){const f=new URLSearchParams();for(const k of['q','projet','statut','risque','juridiction','avocat'])if($('#'+k).value)f.set(k,$('#'+k).value);
+ data=await j('api/decisions?'+f);const L=$('#liste');L.replaceChildren();
+ const t=E('table',{},E('tr',{},...['N°','Projet','Titre','Risque','Statut','Revue'].map(h=>E('th',{},h))));
+ for(const d of data){const r=E('tr',{class:'l'+(cur==d.id?' sel':'')},E('td',{},d.id),E('td',{},d.projet),
+  E('td',{},d.titre,d.avocat_requis?E('span',{class:'p r-eleve',title:d.avocat_motif},' avocat'):''),E('td',{},pill('r',d.risque)),E('td',{},pill('s',d.statut)),
+  E('td',{},d.revue_le?d.revue_le.slice(0,10):''));r.onclick=()=>ouvre(d.id);t.append(r)}
+ L.append(t);if(!data.length)L.append(E('p',{},'Aucune décision.'))}
+async function tuiles(){const s=await j('api/stats');const T=$('#tiles');T.replaceChildren();
+ const add=(n,l,fn)=>{const t=E('div',{class:'tile'},E('b',{},String(n)),E('span',{},l));t.onclick=fn;T.append(t)};
+ add(s.total,'décisions',()=>{reset();charge()});add(s.sans_validation,'attendent un humain',()=>{reset();$('#statut').value='proposee';charge()});
+ add(s.avocat_requis,'avocat requis',()=>{reset();$('#avocat').value='1';charge()});add(s.revues_dues,'revues dues',()=>{reset();$('#statut').value='a_reviser';charge()});
+ add((s.risque.eleve||0)+(s.risque.critique||0),'risque élevé ou critique',()=>{reset();$('#risque').value='eleve';charge()});add(s.cout_usd+' $','coût de recherche',()=>{});
+ for(const[id,k]of[['projet','projet'],['juridiction','juridiction'],['statut','statut']]){const S=$('#'+id);const v=S.value;S.length=1;
+  Object.keys(s[k]).filter(Boolean).sort().forEach(x=>S.append(new Option(lib(x),x)));S.value=v}}
+function reset(){for(const k of['q','projet','statut','risque','juridiction','avocat'])$('#'+k).value=''}
+async function ouvre(id,onglet='decision'){cur=id;const d=await j('api/decisions/'+id);const D=$('#detail');D.replaceChildren();
+ const c=E('div',{class:'card'},E('div',{},pill('s',d.statut),' ',pill('r',d.risque),' confiance '+d.confiance),E('h2',{},d.id+' · '+d.titre),
+  E('small',{},[d.projet,d.juridiction,d.domaine].filter(Boolean).join(' · ')));
+ if(d.avocat_requis)c.append(E('div',{class:'alert'},'Avocat requis : '+(d.avocat_motif||'motif non précisé')));
+ if(d.statut=='a_reviser')c.append(E('div',{class:'alert'},'À réviser : une source a changé, ou l\'échéance est passée.'));
+ if(d.remplace_par)c.append(E('div',{class:'alert'},'Remplacée par ',E('a',{href:'#',onclick:e=>{e.preventDefault();ouvre(d.remplace_par)}},d.remplace_par)));
+ const tabs=E('div',{class:'tabs'});const zone=E('div');
+ const vues={decision(){const z=E('div');const B=(l,v)=>{if(v&&v.length!==0)z.append(E('div',{class:'lbl'},l),E('div',{class:'txt'},typeof v=='string'?v:v.map(x=>'• '+(x.titre||x.texte||JSON.stringify(x))).join('\n')))};
+   B('Question',d.question);B('Contexte',d.contexte);B('Décision',d.decision);B('Options examinées',d.options);B('Justification',d.justification);
+   B('Actions à vérifier',d.actions.map(a=>({texte:(a.fait?'[x] ':'[ ] ')+(a.texte||a)})));B('Déclencheur de révision',d.declencheur_revision);
+   B('Décideur',d.decideur?d.decideur+' le '+d.decide_le.slice(0,10):'Personne n\'a encore tranché');B('Prochaine revue',d.revue_le);B('Étiquettes',d.tags.join(', '));B('Dépend de',d.depend_de.join(', '));return z},
+  sources(){const z=E('div');if(!d.sources.length)z.append(E('p',{},'Aucune source enregistrée : décision à ne pas appliquer sans vérification.'));
+   for(const s of d.sources)z.append(E('div',{class:'lbl'},s.niveau.replace('_',' ')+' · '+s.etat),E('div',{},s.citation||'',' ',s.url?E('a',{href:s.url,target:'_blank',rel:'noopener'},'lien'):''),E('small',{},s.verifie_le?'vérifiée le '+s.verifie_le.slice(0,10):'jamais vérifiée'));return z},
+  historique(){const z=E('div',{class:'tl'});d.historique.forEach(h=>z.prepend(E('div',{},E('b',{},h.action),' v'+h.version,E('br'),E('small',{},h.date.slice(0,16).replace('T',' ')+' · '+h.acteur+(h.champs.length?' · '+h.champs.join(', '):'')))));return z},
+  chaine(){const z=E('div',{class:'tl'});d.chaine.forEach(i=>z.append(E('div',{},E('a',{href:'#',onclick:e=>{e.preventDefault();ouvre(i)}},i),i==id?' (celle-ci)':'')));return z}};
+ for(const[k,l]of[['decision','Décision'],['sources','Sources ('+d.sources.length+')'],['historique','Historique ('+d.historique.length+')'],['chaine','Chaîne']]){
+  const b=E('button',{class:k==onglet?'on':''},l);b.onclick=()=>ouvre(id,k);tabs.append(b)}
+ zone.append(vues[onglet]());c.append(tabs,zone);D.append(c);charge()}
+for(const k of['q','projet','statut','risque','juridiction','avocat'])$('#'+k).addEventListener(k=='q'?'input':'change',charge);
+tuiles().then(charge);
+</script></html>

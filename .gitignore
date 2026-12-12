@@ -1,0 +1,8 @@
+corpus/brut/
+corpus/texte/
+corpus/corpus.db*
+corpus/*.log
+data/
+__pycache__/
+private/
+corpus/echecs.tsv

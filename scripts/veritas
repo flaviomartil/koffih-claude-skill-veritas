@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Client de Veritas. Config : VERITAS_URL (defaut http://127.0.0.1:8471/veritas), VERITAS_CLE ou
+~/.config/veritas/cles.env (VERITAS_CLE_AGENTS pour un agent, VERITAS_CLE_ADMIN pour le proprietaire)."""
+import argparse, json, os, sys, urllib.parse, urllib.request, urllib.error
+URL = os.environ.get("VERITAS_URL", "http://127.0.0.1:8471/veritas").rstrip("/")
+def cle():
+    if os.environ.get("VERITAS_CLE"): return os.environ["VERITAS_CLE"]
+    f = os.path.expanduser("~/.config/veritas/cles.env"); v = {}
+    if os.path.exists(f):
+        for l in open(f):
+            if "=" in l and not l.startswith("#"): k, x = l.strip().split("=", 1); v[k] = x
+    return v.get("VERITAS_CLE_AGENTS") or v.get("VERITAS_CLE_ADMIN") or ""
+def appel(m, p, corps=None):
+    r = urllib.request.Request(URL + p, method=m, data=json.dumps(corps).encode() if corps is not None else None,
+                               headers={"X-Veritas-Cle": cle(), "Content-Type": "application/json"})
+    try: return json.load(urllib.request.urlopen(r, timeout=700))
+    except urllib.error.HTTPError as e: sys.exit(f"erreur {e.code} : " + e.read().decode()[:300])
+    except urllib.error.URLError as e: sys.exit(f"Veritas injoignable ({URL}) : {e.reason}")
+def court(d): return f"{d['id']}  [{d['statut']}, risque {d['risque']}{', AVOCAT' if d['avocat_requis'] else ''}]  {d['projet']} : {d['titre'][:90]}"
+a = argparse.ArgumentParser(prog="veritas"); s = a.add_subparsers(dest="c", required=True)
+x = s.add_parser("avis"); x.add_argument("question"); x.add_argument("--projet", required=True); x.add_argument("--juridiction", default="")
+x.add_argument("--domaine", default=""); x.add_argument("--contexte", default=""); x.add_argument("--demandeur", default=os.environ.get("USER", "")); x.add_argument("--a-blanc", action="store_true")
+x = s.add_parser("chercher"); x.add_argument("q"); x.add_argument("--projet", default=""); x.add_argument("--statut", default="")
+x = s.add_parser("decision"); x.add_argument("id")
+x = s.add_parser("valider"); x.add_argument("id"); x.add_argument("--par", required=True); x.add_argument("--revue", default="")
+x = s.add_parser("corpus"); x.add_argument("q", nargs="?", default=""); x.add_argument("--juridiction", default="")
+s.add_parser("echeances"); s.add_parser("stats")
+n = a.parse_args()
+if n.c == "avis":
+    r = appel("POST", "/api/avis", {"question": n.question, "projet": n.projet, "juridiction": n.juridiction, "domaine": n.domaine,
+                                    "contexte": n.contexte, "demandeur": n.demandeur, "a_blanc": n.a_blanc})
+    if n.a_blanc: print(r["prompt"]); sys.exit()
+    print(f"{r['id']}  (proposee : un humain doit valider)\nDECISION  {r['decision']}\nRISQUE    {r['risque']}   CONFIANCE {r['confiance']}")
+    print("AVOCAT    " + (("oui : " + r["avocat_motif"]) if r["avocat_requis"] else "non"))
+    if r["contradiction"]: print("CONTRADICTION  " + r["contradiction"])
+    print(f"{r['sources']} sources, {len(r['precedents'])} precedents lus, {r['cout_usd']} USD\n{URL}/#{r['id']}")
+elif n.c == "chercher":
+    for d in appel("GET", "/api/decisions?" + urllib.parse.urlencode({"q": n.q, "projet": n.projet, "statut": n.statut})): print(court(d))
+elif n.c == "decision":
+    d = appel("GET", "/api/decisions/" + n.id); print(court(d)); print("\nQUESTION  " + d["question"][:600]); print("\nDECISION  " + d["decision"])
+    print("\nJUSTIFICATION  " + d["justification"]); print("\nDECIDEUR  " + (d["decideur"] or "personne"))
+    for src in d["sources"]: print(f"  - [{src['niveau']}/{src['etat']}] {src['citation'][:70]} {src['url']}")
+elif n.c == "valider": d = appel("POST", f"/api/decisions/{n.id}/valider", {"decideur": n.par, "revue_le": n.revue}); print(court(d))
+elif n.c == "corpus":
+    if not n.q:
+        for t in appel("GET", "/api/corpus"): print(f"{t['id']:26} {t['juridiction']:18} {t['mots']:>8} mots  lu le {t['lu_le']}  {t['titre'][:60]}")
+    else:
+        for p in appel("GET", "/api/corpus/chercher?" + urllib.parse.urlencode({"q": n.q, "juridiction": n.juridiction})): print(f"[{p['titre']} | ref {p['ref'] or '?'} | {p['url']}]\n{p['extrait'][:500]}\n")
+elif n.c == "echeances":
+    for d in appel("GET", "/api/echeances"): print(d["revue_le"][:10], court(d))
+elif n.c == "stats": print(json.dumps(appel("GET", "/api/stats"), ensure_ascii=False, indent=1))

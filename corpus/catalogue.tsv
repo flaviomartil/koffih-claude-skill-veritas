@@ -1,0 +1,48 @@
+id	juridiction	titre	source	ref	langue
+ca-lprpde	Canada	Loi sur la protection des renseignements personnels et les documents electroniques (LPRPDE)	jc	fra/lois/P-8.6.xml	fr
+ca-lcap	Canada	Loi canadienne anti-pourriel (LCAP, L.C. 2010 ch. 23)	jc	fra/lois/E-1.6.xml	fr
+ca-concurrence	Canada	Loi sur la concurrence	jc	fra/lois/C-34.xml	fr
+ca-droit-auteur	Canada	Loi sur le droit d'auteur	jc	fra/lois/C-42.xml	fr
+ca-marques	Canada	Loi sur les marques de commerce	jc	fra/lois/T-13.xml	fr
+ca-brevets	Canada	Loi sur les brevets	jc	fra/lois/P-4.xml	fr
+ca-lcsa	Canada	Loi canadienne sur les societes par actions	jc	fra/lois/C-44.xml	fr
+ca-impot	Canada	Loi de l'impot sur le revenu	jc	fra/lois/I-3.3.xml	fr
+ca-taxe-accise	Canada	Loi sur la taxe d'accise (TPS/TVH)	jc	fra/lois/E-15.xml	fr
+ca-code-criminel	Canada	Code criminel	jc	fra/lois/C-46.xml	fr
+ca-travail	Canada	Code canadien du travail	jc	fra/lois/L-2.xml	fr
+qc-ccq	Quebec	Code civil du Quebec	lq	CCQ-1991	fr
+qc-cpc	Quebec	Code de procedure civile	lq	C-25.01	fr
+qc-conso	Quebec	Loi sur la protection du consommateur	lq	P-40.1	fr
+qc-loi25	Quebec	Loi sur la protection des renseignements personnels dans le secteur prive	lq	P-39.1	fr
+qc-acces	Quebec	Loi sur l'acces aux documents des organismes publics	lq	A-2.1	fr
+qc-lsa	Quebec	Loi sur les societes par actions	lq	S-31.1	fr
+qc-publicite	Quebec	Loi sur la publicite legale des entreprises	lq	P-44.1	fr
+qc-francais	Quebec	Charte de la langue francaise	lq	C-11	fr
+qc-charte	Quebec	Charte des droits et libertes de la personne	lq	C-12	fr
+qc-normes	Quebec	Loi sur les normes du travail	lq	N-1.1	fr
+qc-cadre-ti	Quebec	Loi concernant le cadre juridique des technologies de l'information	lq	C-1.1	fr
+qc-courtage	Quebec	Loi sur le courtage immobilier	lq	C-73.2	fr
+qc-sante-secu	Quebec	Loi sur la sante et la securite du travail	lq	S-2.1	fr
+eu-rgpd	Union europeenne	Reglement general sur la protection des donnees (RGPD)	eurlex	32016R0679	fr
+eu-ia	Union europeenne	Reglement sur l'intelligence artificielle (AI Act)	eurlex	32024R1689	fr
+eu-dsa	Union europeenne	Reglement sur les services numeriques (DSA)	eurlex	32022R2065	fr
+eu-dma	Union europeenne	Reglement sur les marches numeriques (DMA)	eurlex	32022R1925	fr
+eu-data-act	Union europeenne	Reglement sur les donnees (Data Act)	eurlex	32023R2854	fr
+eu-eprivacy	Union europeenne	Directive vie privee et communications electroniques	eurlex	32002L0058	fr
+eu-droits-consommateurs	Union europeenne	Directive relative aux droits des consommateurs	eurlex	32011L0083	fr
+eu-pratiques-deloyales	Union europeenne	Directive sur les pratiques commerciales deloyales	eurlex	32005L0029	fr
+eu-commerce-electronique	Union europeenne	Directive sur le commerce electronique	eurlex	32000L0031	fr
+eu-nis2	Union europeenne	Directive NIS2	eurlex	32022L2555	fr
+uk-dpa	Royaume-Uni	Data Protection Act 2018	uk	ukpga/2018/12	en
+uk-consumer-rights	Royaume-Uni	Consumer Rights Act 2015	uk	ukpga/2015/15	en
+uk-companies	Royaume-Uni	Companies Act 2006	uk	ukpga/2006/46	en
+fr-ccivil	France	Code civil	legi	LEGITEXT000006070721	fr
+fr-ccommerce	France	Code de commerce	legi	LEGITEXT000005634379	fr
+fr-ctravail	France	Code du travail	legi	LEGITEXT000006072050	fr
+fr-cconso	France	Code de la consommation	legi	LEGITEXT000006069565	fr
+fr-cpi	France	Code de la propriete intellectuelle	legi	LEGITEXT000006069414	fr
+fr-cpenal	France	Code penal	legi	LEGITEXT000006070719	fr
+fr-cgi	France	Code general des impots	legi	LEGITEXT000006069577	fr
+fr-cpce	France	Code des postes et des communications electroniques	legi	LEGITEXT000006070987	fr
+fr-informatique-libertes	France	Loi informatique et libertes (loi 78-17)	legi	LEGITEXT000006068624	fr
+fr-lcen	France	Loi pour la confiance dans l'economie numerique (loi 2004-575)	legi	LEGITEXT000005789847	fr
