@@ -53,6 +53,18 @@ def preparer(question, projet, juridiction="", contexte="", domaine=""):
     q = (f"Projet : {projet}. Juridiction visee : {juridiction or 'a determiner'}. Domaine : {domaine or 'a determiner'}.\n"
          f"{('Contexte : ' + contexte) if contexte else ''}\n\n{bloc}Question : {question}\n\n{CONSIGNE}")
     return q, prec, pas
+def coherence(verdict, justification, contre, prec):
+    """Regle de coherence : un verdict qui differe d'un precedent proche du meme projet doit etre declare (identifiant dans
+    CONTRADICTION) ; sinon on reprend le verdict du precedent. Rend (verdict, justification, note)."""
+    ids = set(re.findall(r"[A-Z]{3}-\d{4}-\d{4}", contre or ""))
+    diff = [d for d in prec if d.get("verdict") and d["verdict"] != verdict]
+    if not diff: return verdict, justification, ""
+    declares = [d for d in diff if d["id"] in ids]
+    if len(declares) == len(diff):
+        note = "Diverge de " + ", ".join(d["id"] for d in diff) + " : " + contre
+        return verdict, note + "\n" + justification, note
+    d = diff[0]; note = f"Verdict aligne sur {d['id']} ({d['verdict']}) : le modele proposait {verdict} sans declarer la divergence."
+    return d["verdict"], note + "\n" + justification, note
 def niveau(url): return "primaire" if OFFICIELS.search(url or "") else "recherche_ia"
 def avis(question, projet, juridiction="", contexte="", domaine="", demandeur="inconnu", a_blanc=False):
     q, prec, pas = preparer(question, projet, juridiction, contexte, domaine)
@@ -65,6 +77,9 @@ def avis(question, projet, juridiction="", contexte="", domaine="", demandeur="i
     if not pas and conf == "haute": conf = "moyenne"   # aucun texte officiel lu dans le corpus : la confiance est plafonnee
     av = champ(t, "AVOCAT"); contre = champ(t, "CONTRADICTION")
     ids = re.findall(r"[A-Z]{3}-\d{4}-\d{4}", contre)
+    verdict0 = dec.split(" ")[0].strip(".:,").lower()
+    verdict, justif, note_coh = coherence(verdict0, champ(t, "JUSTIFICATION"), contre, prec)
+    if verdict != verdict0: dec = verdict + dec[len(dec.split(" ")[0]):]
     srcs = [{"citation": f"{p['titre']} (corpus, ref. {p['ref'] or 'n/a'})", "url": p["url"], "lu_le": p["lu_le"], "niveau": "primaire", "etat": "ok", "verifie_le": p["lu_le"]} for p in pas[:4]]
     vus = {s["url"] for s in srcs}
     for s in r["sources"]:
@@ -73,8 +88,8 @@ def avis(question, projet, juridiction="", contexte="", domaine="", demandeur="i
     c = R.connect()
     try:
         d = R.creer(c, {"projet": projet, "titre": question.strip().split("\n")[0][:160], "question": question, "contexte": contexte,
-            "juridiction": juridiction, "domaine": domaine, "statut": "proposee", "decision": dec, "verdict": dec.split(" ")[0].strip(".:,").lower(),
-            "options": [o.strip() for o in champ(t, "OPTIONS").split(";") if o.strip()], "justification": champ(t, "JUSTIFICATION"),
+            "juridiction": juridiction, "domaine": domaine, "statut": "proposee", "decision": dec, "verdict": verdict,
+            "options": [o.strip() for o in champ(t, "OPTIONS").split(";") if o.strip()], "justification": justif,
             "risque": risque if risque in R.RISQUES else "moyen", "confiance": conf if conf in ("faible", "moyenne", "haute") else "moyenne",
             "avocat_requis": av.lower().startswith("oui"), "avocat_motif": re.sub(r"^oui[\s,.:;]*(?:car\s+)?", "", av, flags=re.I) if av.lower().startswith("oui") else "",
             "auteur": "veritas", "origine": f"avis demande par {demandeur}", "cout_usd": r["cout_usd"],
@@ -85,7 +100,7 @@ def avis(question, projet, juridiction="", contexte="", domaine="", demandeur="i
                   (R.now(), projet, demandeur, question, json.dumps([d["id"]] + [p["id"] for p in prec]), r["cout_usd"], t)); c.commit()
         contradiction = bool(ids) or (contre and not contre.lower().startswith("aucune"))
         return {"id": d["id"], "decision": d["decision"], "risque": d["risque"], "confiance": d["confiance"], "avocat_requis": d["avocat_requis"],
-                "avocat_motif": d["avocat_motif"], "statut": "proposee", "a_valider_par_un_humain": True, "contradiction": contre if contradiction else "",
+                "avocat_motif": d["avocat_motif"], "statut": "proposee", "a_valider_par_un_humain": True, "contradiction": contre if contradiction else "", "coherence": note_coh,
                 "precedents": [p["id"] for p in prec], "sources": len(srcs), "cout_usd": r["cout_usd"],
                 "lien": f"/veritas/#{d['id']}"}
     finally: c.close()
