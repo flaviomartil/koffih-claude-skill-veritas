@@ -12,6 +12,7 @@ article on the official site the same day.
 | France | Legifrance (PISTE API needs a key); open-data dump at `echanges.dila.gouv.fr/OPENDATA/LEGI/` (no key) | The dump is the full consolidated legislation; extract only the codes needed |
 | United Kingdom | `legislation.gov.uk/<type>/<year>/<number>/data.xml` | Clean XML, no key |
 | United States (federal, in corpus) | govinfo.gov, `content/pkg/USCODE-2023-title<N>/html/...` (public domain, 17 U.S.C. 105) | `uscode.house.gov` answers 404 to scripts from some servers; govinfo serves the same code |
+| Switzerland | Fedlex, `fedlex.admin.ch`, official consolidated laws in French, German and Italian | The site is a JavaScript application: plain pages are an empty shell. Use the `ch` source, which queries the public SPARQL endpoint `fedlex.data.admin.ch/sparqlendpoint` for the consolidation in force and reads the full HTML under `fedlex.admin.ch/filestore/`; a guessed filestore address answers 200 with the shell, so a short text means a wrong address. Federal acts are outside copyright (art. 5 LDA) |
 | OHADA (17 states) | `ohada.org` uniform acts, applied directly in member states | National laws still govern data protection, labour and tax |
 | United States | Federal: `uscode.house.gov`, `ecfr.gov`; states: each legislature | State law dominates privacy, employment and consumer matters: always name the state |
 | Case law | CanLII (Canada), BAILII (UK), Legifrance and Cour de cassation (France), CURIA (EU) | Use to see how a text was read |
