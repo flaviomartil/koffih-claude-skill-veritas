@@ -26,7 +26,8 @@ def en_ligne(i):
     if not r: return [f"id inconnu {i}"]
     t, u = sources.lire(r); pb = []
     if len(t) < 2000: pb.append(f"texte trop court : {len(t)} caracteres (page vide, filtre anti-robot ou mauvaise adresse ?)")
-    na = len(re.findall(r"(?mi)^\s*(?:article|art\.|section|§)\s*\d", t))
+    repere = getattr(sources.MODULES.get(r["source"]), "REPERE", None)
+    na = len(re.findall(repere, t)) if repere else len(re.findall(r"(?mi)^\s*(?:article|art\.|section|§)\s*\d", t))
     if na < 1: pb.append(f"{na} article reconnu : verifier que le texte est bien la loi et non un sommaire")
     print(f"{i} : {len(t.split())} mots, {na} articles, {u}"); return pb
 if __name__ == "__main__":

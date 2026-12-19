@@ -18,6 +18,7 @@ class Sources(unittest.TestCase):
     def test_quebec(self): self.assertEqual(refs("lq", "1. La présente loi\n2. Est un renseignement\n3.1. Toute personne\n2021, c. 25, a. 103\n1° premier cas"), ["1", "2", "3.1"])
     def test_canada(self): self.assertEqual(refs("jc", " Certificat\n 4.01\n La présente partie\n 4.1\n (1)\n Dans le cas"), ["4.01", "4.1"])
     def test_royaume_uni(self): self.assertEqual(refs("uk", " Overview\n 1 1 This Act makes\n 2 Most processing\n Protection of personal data\n 2 1 The UK GDPR\n 2 The Commission\n Terms\n 3 1 This section"), ["1", "2", "3"])
+    def test_australie(self): self.assertEqual(refs("au", "1 Short title\n This Act may be cited\n2 Commencement\n (1) Each provision\n12 December 2003\n2. Sections 3 to 14\n16 Unsolicited commercial electronic messages must not be sent\n (1) A person must not send"), ["1", "2", "16"])
     def test_nettoyage_menu_quebec(self):
         t = " Accueil\n Lois\nP-39.1 - Loi sur le prive\n Table des matieres\nA-2.1, r. 3.1\nReglement\n1. La presente loi\n2. Est un renseignement\n Afficher les sélections\nCyberlex"
         n = sources.MODULES["lq"].NETTOYER(t)

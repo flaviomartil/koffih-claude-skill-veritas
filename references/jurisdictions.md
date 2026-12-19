@@ -12,6 +12,7 @@ article on the official site the same day.
 | France | Legifrance (PISTE API needs a key); open-data dump at `echanges.dila.gouv.fr/OPENDATA/LEGI/` (no key) | The dump is the full consolidated legislation; extract only the codes needed |
 | United Kingdom | `legislation.gov.uk/<type>/<year>/<number>/data.xml` | Clean XML, no key |
 | United States (federal, in corpus) | govinfo.gov, `content/pkg/USCODE-2023-title<N>/html/...` (public domain, 17 U.S.C. 105) | `uscode.house.gov` answers 404 to scripts from some servers; govinfo serves the same code |
+| Australia (in corpus) | Federal Register of Legislation, `legislation.gov.au` (CC BY 4.0, see `/terms-of-use`) | The site is a client-side app: no usable HTML page for scripts. The compilations are downloadable as epub (zipped HTML) at `/<series>/<start>/<start>/text/original/epub`; the OData API `api.prod.legislation.gov.au/v1` gives the latest compilation date |
 | OHADA (17 states) | `ohada.org` uniform acts, applied directly in member states | National laws still govern data protection, labour and tax |
 | United States | Federal: `uscode.house.gov`, `ecfr.gov`; states: each legislature | State law dominates privacy, employment and consumer matters: always name the state |
 | Case law | CanLII (Canada), BAILII (UK), Legifrance and Cour de cassation (France), CURIA (EU) | Use to see how a text was read |
